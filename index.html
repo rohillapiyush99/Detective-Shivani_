@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detective Shivani – Nursing Student Investigation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #FFF0F5 0%, #E6F2FF 100%);
+            --primary-pink: #FFB6C1;
+            --dark-pink: #FF69B4;
+            --soft-blue: #B0E0E6;
+            --dark-blue: #4A90E2;
+            --rose-gold: #B76E79;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --card-border: rgba(255, 255, 255, 0.5);
+            --text-dark: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Comfortaa', cursive;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Utility Classes for Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glassmorphism Styles */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px 0 rgba(183, 110, 121, 0.15);
+            margin: 2rem auto;
+            max-width: 650px;
+            width: 90%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(183, 110, 121, 0.25);
+        }
+
+        /* Buttons */
+        .btn {
+            background: linear-gradient(135deg, var(--primary-pink), var(--rose-gold));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-family: 'Comfortaa', cursive;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(183, 110, 121, 0.3);
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(183, 110, 121, 0.5);
+        }
+        .btn-alt {
+            background: linear-gradient(135deg, var(--soft-blue), var(--dark-blue));
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+        .btn-alt:hover {
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.5);
+        }
+
+        /* SECTION 1: LOADING SCREEN */
+        #loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #FFE4E1 0%, #E0FFFF 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier Prime', monospace;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        #loading-screen .bureau-title {
+            font-size: 1.8rem;
+            color: var(--rose-gold);
+            margin-bottom: 2rem;
+            font-weight: bold;
+        }
+        #loading-screen .loading-text {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: #555;
+            min-height: 1.5em;
+        }
+        .progress-container {
+            width: 80%;
+            max-width: 400px;
+            background-color: rgba(255,255,255,0.6);
+            border-radius: 20px;
+            padding: 4px;
+            border: 1px solid var(--primary-pink);
+        }
+        .progress-bar {
+            width: 0%;
+            height: 16px;
+            background: linear-gradient(90deg, var(--primary-pink), var(--dark-blue));
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        /* MAIN CONTENT HOLDER */
+        #main-content {
+            display: none;
+            padding: 2rem 1rem 5rem 1rem;
+        }
+
+        /* SECTION 2: CASE FILE */
+        .case-file-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--rose-gold);
+            border-bottom: 2px dashed var(--primary-pink);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .case-details {
+            font-family: 'Courier Prime', monospace;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        .case-details span {
+            font-weight: bold;
+            color: var(--dark-blue);
+        }
+        .status-badge {
+            display: inline-block;
+            background: #FFD700;
+            color: #333;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* SECTION 3: CHARGES */
+        .charges-list {
+            list-style: none;
+        }
+        .charge-item {
+            background: rgba(255,255,255,0.4);
+            margin: 1rem 0;
+            padding: 1rem;
+            border-left: 5px solid var(--dark-pink);
+            border-radius: 0 12px 12px 0;
+            font-family: 'Comfortaa', cursive;
+        }
+        .charge-item strong {
+            color: var(--dark-pink);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        /* SECTION 4: EXPERT TESTIMONIES */
+        .testimony-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            max-width: 900px;
+            margin: 2rem auto;
+            width: 90%;
+        }
+        .testimony-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        .testimony-avatar {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .testimony-text {
+            font-style: italic;
+            color: #555;
+            position: relative;
+        }
+
+        /* SECTION 5: MEDICAL REPORT */
+        .med-report {
+            border: 2px solid #ccc;
+            background: #fff;
+            font-family: 'Courier Prime', monospace;
+            color: #222;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+        }
+        .med-header {
+            text-align: center;
+            border-bottom: 2px solid #222;
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .med-row {
+            margin-bottom: 0.8rem;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .med-label {
+            font-weight: bold;
+            width: 160px;
+            flex-shrink: 0;
+        }
+        .med-value {
+            flex-grow: 1;
+        }
+        .med-symptoms {
+            list-style: none;
+            margin-top: 0.5rem;
+            padding-left: 1rem;
+        }
+        .med-symptoms li {
+            margin-bottom: 0.4rem;
+            color: #c94c4c;
+        }
+
+        /* SECTION 6: EVIDENCE BOARD */
+        .evidence-board {
+            background: #8B5A2B; /* Corkboard look */
+            background-image: radial-gradient(rgba(0,0,0,0.15) 15%, transparent 16%);
+            background-size: 16px 16px;
+            padding: 2rem 1rem;
+            border-radius: 24px;
+            border: 12px solid #5C3A21;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 700px;
+            margin: 2rem auto;
+            width: 90%;
+            position: relative;
+        }
+        .evidence-title {
+            text-align: center;
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+        .evidence-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+        .evidence-item {
+            background: #FFFDD0; /* Sticky note look */
+            color: #333;
+            padding: 1.2rem;
+            transform: rotate(-1deg);
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.3);
+            font-family: 'Courier Prime', monospace;
+            position: relative;
+        }
+        .evidence-item:nth-child(even) {
+            transform: rotate(2deg);
+            background: #F0E68C;
+        }
+        .evidence-item::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 12px;
+            background: #cc2929; /* Push pin */
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .evidence-item strong {
+            display: block;
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 0.5rem;
+            color: #cc2929;
+        }
+        .evidence-conclusion {
+            grid-column: 1 / -1;
+            background: #ffcccc !important;
+            border: 2px dashed #cc2929;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transform: rotate(0deg) !important;
+        }
+
+        /* SECTION 7 & 8: COURT VERDICT & SENTENCING */
+        .verdict-box {
+            text-align: center;
+            border: 4px double var(--dark-pink);
+            padding: 2rem;
+            border-radius: 20px;
+            background: rgba(255, 240, 245, 0.9);
+        }
+        .verdict-title {
+            font-size: 2.5rem;
+            color: #cc2929;
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin-bottom: 1rem;
+            animation: stomp 0.5s ease-in-out;
+        }
+        .verdict-list, .sentence-list {
+            list-style: none;
+            display: inline-block;
+            text-align: left;
+            margin: 1rem auto;
+        }
+        .verdict-list li, .sentence-list li {
+            margin: 0.6rem 0;
+            font-size: 1.1rem;
+        }
+        .sentence-box {
+            margin-top: 2rem;
+            border-top: 2px dashed var(--rose-gold);
+            padding-top: 1.5rem;
+        }
+        .sentence-title {
+            font-size: 1.6rem;
+            color: var(--rose-gold);
+            margin-bottom: 1rem;
+        }
+        .sentence-meta {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-style: italic;
+            color: #666;
+        }
+
+        /* SECTION 9: BUTTONS CONTAINER */
+        .action-container {
+            text-align: center;
+            margin: 3rem auto;
+        }
+
+        /* SECTION 10: POPUP MODAL */
+        .modal-overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 24px;
+            max-width: 450px;
+            width: 85%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 3px solid var(--soft-blue);
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-box {
+            transform: scale(1);
+        }
+        .modal-box h3 {
+            color: var(--dark-blue);
+            margin-bottom: 1rem;
+            font-size: 1.4rem;
+        }
+        .modal-box p {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        /* SECTION 11: ACCEPTED ENDING SCREEN */
+        #ending-screen {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4E1 100%);
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .ending-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--dark-pink);
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        .ending-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+        .achievement-card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px gold solid;
+            padding: 1.5rem;
+            border-radius: 16px;
+            max-width: 450px;
+            box-shadow: 0 5px 15px rgba(212,175,55,0.2);
+            margin-bottom: 2.5rem;
+        }
+        .achievement-card h4 {
+            color: #D4AF37;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* SECTION 12: FINAL SCREEN INTERACTION */
+        .final-decision-box {
+            background: rgba(255,255,255,0.9);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.05);
+            max-width: 500px;
+            width: 100%;
+        }
+        .final-decision-box p {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* FLOATING ELEMENTS & ANIMATIONS */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            z-index: 10001;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes stomp {
+            0% { transform: scale(3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Section Headings Styling for Main Page */
+        .section-header {
+            text-align: center;
+            margin-top: 4rem;
+            margin-bottom: 1rem;
+            font-family: 'Playfair Display', serif;
+            color: var(--rose-gold);
+            font-size: 1.6rem;
+            position: relative;
+        }
+        .section-header::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 2px;
+            background: var(--primary-pink);
+            margin: 0.5rem auto 0 auto;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .glass-card { padding: 1.5rem; }
+            .med-report { padding: 1rem; }
+            .med-label { width: 100%; margin-bottom: 0.2rem; }
+            .verdict-title { font-size: 2rem; }
+            .ending-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="bureau-title">🕵️ Detective Piyush Investigation Bureau</div>
+        <div class="loading-text" id="loading-text-element"></div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+    </div>
+
+    <main id="main-content">
+        
+        <section class="reveal">
+            <div class="glass-card">
+                <h2 class="case-file-title">🏥 Detective Investigation Report</h2>
+                <div class="case-details">
+                    <p><span>SUSPECT:</span> Nursing Student Shivani</p>
+                    <p><span>CASE NUMBER:</span> 911-COFFEE</p>
+                    <p><span>STATUS:</span> <span class="status-badge">HIGHLY SUSPICIOUS</span></p>
+                </div>
+            </div>
+        </section>
+
+        <h3 class="section-header reveal">The Formal Charges</h3>
+        <section class="reveal">
+            <div class="glass-card">
+                <ul class="charges-list">
+                    <li class="charge-item"><strong>Charge #1</strong> Drinking coffee at 9 PM.</li>
+                    <li class="charge-item"><strong>Charge #2</strong> Still sleeping peacefully afterwards.</li>
+                    <li class="charge-item"><strong>Charge #3</strong> Confusing doctors, scientists and basic biology.</li>
+                    <li class="charge-item"><strong>Charge #4</strong> Being unnecessarily cute.</li>
+                </ul>
+            </div>
+        </section>
+
+        <h3 class="section-header reveal">Expert Testimonies</h3>
+        <section class="reveal">
+            <div class="testimony-grid">
+                <div class="testimony-card">
+                    <div class="testimony-avatar">👨‍⚕️</div>
+                    <div class="testimony-text">"That's unusual."</div>
+                </div>
+                <div class="testimony-card">
+                    <div class="testimony-avatar">👨‍🔬</div>
+                    <div class="testimony-text">"That's impossible."</div>
+                </div>
+                <div class="testimony-card">
+                    <div class="testimony-avatar">🚀</div>
+                    <div class="testimony-text">"We can explain black holes. We cannot explain this."</div>
+                </div>
+                <div class="testimony-card">
+                    <div class="testimony-avatar">😴</div>
+                    <div class="testimony-text">"I honestly have no idea."</div>
+                </div>
+            </div>
+        </section>
+
+        <h3 class="section-header reveal">Official Medical File</h3>
+        <section class="reveal">
+            <div class="glass-card">
+                <div class="med-report">
+                    <div class="med-header">
+                        <h2>CLINICAL EVALUATION</h2>
+                        <p>CONFIDENTIAL &bull; MEDICAL STUDENT DIVISION</p>
+                    </div>
+                    <div class="med-row">
+                        <div class="med-label">Patient Name:</div>
+                        <div class="med-value">Detective Shivani</div>
+                    </div>
+                    <div class="med-row">
+                        <div class="med-label">Diagnosis:</div>
+                        <div class="med-value" style="color: var(--dark-pink); font-weight: bold;">Acute Adorableness Syndrome</div>
+                    </div>
+                    <div class="med-row">
+                        <div class="med-label">Symptoms:</div>
+                        <div class="med-value">
+                            <ul class="med-symptoms">
+                                <li>✔ Randomly making people smile</li>
+                                <li>✔ Being unnecessarily sweet</li>
+                                <li>✔ Causing butterflies</li>
+                                <li>✔ Drinking coffee at illegal hours</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="med-row" style="margin-top: 1rem;">
+                        <div class="med-label">Severity:</div>
+                        <div class="med-value" style="color: red; font-weight: bold; letter-spacing: 2px;">CRITICAL</div>
+                    </div>
+                    <div class="med-row">
+                        <div class="med-label">Recovery Chance:</div>
+                        <div class="med-value">0%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <h3 class="section-header reveal">The Detective's Evidence Board</h3>
+        <section class="reveal">
+            <div class="evidence-board">
+                <div class="evidence-title">CRIME SCENE BOARD</div>
+                <div class="evidence-container">
+                    <div class="evidence-item">
+                        <strong>Evidence A</strong>
+                        Coffee consumed at 9 PM.
+                    </div>
+                    <div class="evidence-item">
+                        <strong>Evidence B</strong>
+                        Sleeps normally.
+                    </div>
+                    <div class="evidence-item">
+                        <strong>Evidence C</strong>
+                        Nursing student knows exactly what caffeine does.
+                    </div>
+                    <div class="evidence-item">
+                        <strong>Evidence D</strong>
+                        Still does it anyway.
+                    </div>
+                    <div class="evidence-item evidence-conclusion">
+                        <strong>Final Conclusion</strong>
+                        "Subject chooses violence."
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <h3 class="section-header reveal">The Tribunal Decree</h3>
+        <section class="reveal">
+            <div class="glass-card">
+                <div class="verdict-box">
+                    <div class="verdict-title">GUILTY</div>
+                    <p style="font-weight: bold; margin-bottom: 0.5rem;">Of the following counts:</p>
+                    <ul class="verdict-list">
+                        <li>✔ Being cute</li>
+                        <li>✔ Being funny</li>
+                        <li>✔ Making conversations better</li>
+                        <li>✔ Violating coffee laws</li>
+                    </ul>
+
+                    <div class="sentence-box">
+                        <div class="sentence-title">⚖️ Court-Ordered Sentence</div>
+                        <ul class="sentence-list">
+                            <li>☕ One coffee date</li>
+                            <li>🍰 One dessert</li>
+                            <li>🚶 One walk</li>
+                            <li>😂 Unlimited laughter</li>
+                        </ul>
+                        <div class="sentence-meta">
+                            <p><strong>Duration:</strong> Ongoing</p>
+                            <p><strong>Refills:</strong> Unlimited</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="action-container reveal">
+            <button class="btn" id="btn-treatment">💊 Begin Treatment</button>
+            <button class="btn btn-alt" id="btn-opinion">🏃 Seek Second Opinion</button>
+        </section>
+
+    </main>
+
+    <div class="modal-overlay" id="opinion-modal">
+        <div class="modal-box">
+            <h3>Diagnostic Conflict Detected</h3>
+            <p>Second opinion requested. Unfortunately, every specialized doctor panel and medical board thoroughly agreed...</p>
+            <p style="font-size: 1.2rem; font-weight: bold; color: var(--dark-pink);">"You're still completely cute."</p>
+            <p>Nice try, Detective Shivani.</p>
+            <button class="btn" style="padding: 0.6rem 1.5rem; font-size: 0.9rem;" id="close-modal">Back to Sentencing</button>
+        </div>
+    </div>
+
+    <div id="ending-screen">
+        <h1 class="ending-title">🌸 PATIENT STABLE 🌸</h1>
+        <p style="font-weight: bold; color: var(--rose-gold); margin-bottom: 0.5rem;">Diagnosis Confirmed</p>
+        <p class="ending-subtitle">"Life is slightly better with Detective Shivani in it."</p>
+        
+        <div class="achievement-card">
+            <h4>🏆 Achievement Unlocked:</h4>
+            <p style="font-weight: bold; font-family: 'Courier Prime', monospace; margin-bottom: 0.5rem;">Worst Criminal Ever</p>
+            <p style="font-size: 0.9rem; color: #555;">Reason: Accepted punishment voluntarily and gracefully.</p>
+        </div>
+
+        <div class="final-decision-box">
+            <p>Will Detective Shivani accept a coffee date?</p>
+            <button class="btn" id="btn-absolutely">☕ Absolutely</button>
+            <button class="btn btn-alt" id="btn-maybe">🙈 Maybe</button>
+        </div>
+    </div>
+
+    <script>
+        // Loading screen strings
+        const loadingPhrases = [
+            "Accessing confidential medical records...",
+            "Analyzing night-time caffeine metabolic rates...",
+            "Measuring high levels of unexpected cuteness...",
+            "Finalizing Detective Piyush's Dossier..."
+        ];
+
+        let currentPhraseIndex = 0;
+        const loadingTextElement = document.getElementById('loading-text-element');
+        const progressBar = document.getElementById('progress-bar');
+        const loadingScreen = document.getElementById('loading-screen');
+        const mainContent = document.getElementById('main-content');
+
+        // Typewriter dynamic effect for loading text
+        function updateLoadingText() {
+            if (currentPhraseIndex < loadingPhrases.length) {
+                loadingTextElement.textContent = loadingPhrases[currentPhraseIndex];
+                currentPhraseIndex++;
+                setTimeout(updateLoadingText, 750);
+            }
+        }
+        updateLoadingText();
+
+        // Animate simulated loading bar over 3 seconds
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += 2.5;
+            progressBar.style.width = progress + '%';
+            if (progress >= 100) {
+                clearInterval(progressInterval);
+                // Smooth fade transition to Main Content
+                loadingScreen.style.opacity = '0';
+                loadingScreen.style.visibility = 'hidden';
+                mainContent.style.display = 'block';
+                // Trigger scroll animation check immediately upon load
+                revealElements();
+            }
+        }, 70);
+
+        // Scroll reveal logic
+        window.addEventListener('scroll', revealElements);
+        function revealElements() {
+            const reveals = document.querySelectorAll('.reveal');
+            reveals.forEach(reveal => {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveal.getBoundingClientRect().top;
+                const elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveal.classList.add('active');
+                }
+            });
+        }
+
+        // Section 10 Modals Logic
+        const opinionBtn = document.getElementById('btn-opinion');
+        const opinionModal = document.getElementById('opinion-modal');
+        const closeModal = document.getElementById('close-modal');
+
+        opinionBtn.addEventListener('click', () => {
+            opinionModal.classList.add('active');
+        });
+        closeModal.addEventListener('click', () => {
+            opinionModal.classList.remove('active');
+        });
+
+        // Particle generation system (Hearts/Flowers/Confetti)
+        function createParticle(type, customColors = null) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            
+            const hearts = ['❤️', '💖', '💝', '💕'];
+            const flowers = ['🌸', '💮', '🏵️', '🌹'];
+            const confettiColors = ['#FFB6C1', '#B0E0E6', '#FFD700', '#FF69B4', '#B76E79'];
+
+            if (type === 'heart') {
+                particle.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                particle.style.fontSize = Math.random() * 20 + 15 + 'px';
+            } else if (type === 'flower') {
+                particle.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+                particle.style.fontSize = Math.random() * 20 + 15 + 'px';
+            } else {
+                // Confetti element
+                particle.style.width = Math.random() * 8 + 6 + 'px';
+                particle.style.height = Math.random() * 15 + 8 + 'px';
+                particle.style.backgroundColor = customColors ? customColors[Math.floor(Math.random() * customColors.length)] : confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                particle.style.borderRadius = '2px';
+            }
+
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.top = '-20px';
+            // Random fall duration and delays
+            const duration = Math.random() * 3 + 2;
+            particle.style.animationDuration = duration + 's';
+            particle.style.opacity = Math.random();
+
+            document.body.appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, duration * 1000);
+        }
+
+        function triggerContinuousCelebration() {
+            setInterval(() => createParticle('heart'), 300);
+            setInterval(() => createParticle('flower'), 250);
+            setInterval(() => createParticle('confetti'), 150);
+        }
+
+        // Section 11 Transition (Begin Treatment)
+        const treatmentBtn = document.getElementById('btn-treatment');
+        const endingScreen = document.getElementById('ending-screen');
+
+        treatmentBtn.addEventListener('click', () => {
+            // Smoothly display ending screen environment
+            endingScreen.style.display = 'flex';
+            // Trigger romantic effects continuously
+            triggerContinuousCelebration();
+        });
+
+        // Section 12 Interaction Handlers
+        const absolutelyBtn = document.getElementById('btn-absolutely');
+        const maybeBtn = document.getElementById('btn-maybe');
+
+        absolutelyBtn.addEventListener('click', () => {
+            // Massive bursting explosion of festive elements
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => createParticle('confetti'), i * 10);
+                if (i % 2 === 0) setTimeout(() => createParticle('heart'), i * 15);
+            }
+            
+            // Alter UI text to show successful resolution
+            const decisionBox = document.querySelector('.final-decision-box');
+            decisionBox.innerHTML = `
+                <h2 style="font-family: 'Playfair Display', serif; color: #cc2929; font-size: 2.2rem; margin-bottom: 1rem; animation: stomp 0.6s forwards;">CASE CLOSED ❤️</h2>
+                <p style="font-size: 1.1rem; font-family: 'Comfortaa'; font-weight: normal; color: #4A4A4A;">Investigation thoroughly wrapped up. Coffee date officially logged on the calendar logistics map!</p>
+            `;
+        });
+
+        maybeBtn.addEventListener('click', () => {
+            alert("⚠️ Appeal Denied.\n\nCoffee date protocol validation remains strictly scheduled. Regulations must be upheld!");
+        });
+    </script>
+</body>
+</html>
